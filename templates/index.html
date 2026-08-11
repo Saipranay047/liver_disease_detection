@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Liver Disease Risk Predictor</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+  <div class="page">
+    <header class="page-header">
+      <h1>Liver Disease Risk Predictor</h1>
+      <p class="subtitle">Enter a patient's blood test values below to get a prediction from the trained model.</p>
+    </header>
+
+    <div class="content">
+      <form method="POST" class="patient-form">
+
+        <div class="form-row">
+          <label for="age">Age</label>
+          <input type="number" id="age" name="age" min="1" max="100" step="1"
+                 value="{{ form_vals.age if form_vals else 45 }}" required>
+        </div>
+
+        <div class="form-row">
+          <label for="gender">Gender</label>
+          <select id="gender" name="gender" required>
+            <option value="Male" {% if form_vals and form_vals.gender == 'Male' %}selected{% endif %}>Male</option>
+            <option value="Female" {% if form_vals and form_vals.gender == 'Female' %}selected{% endif %}>Female</option>
+          </select>
+        </div>
+
+        <div class="form-row">
+          <label for="tot_bilirubin">Total Bilirubin (mg/dL)</label>
+          <input type="number" step="0.1" id="tot_bilirubin" name="tot_bilirubin"
+                 value="{{ form_vals.tot_bilirubin if form_vals else 1.0 }}" required>
+        </div>
+
+        <div class="form-row">
+          <label for="direct_bilirubin">Direct Bilirubin (mg/dL)</label>
+          <input type="number" step="0.1" id="direct_bilirubin" name="direct_bilirubin"
+                 value="{{ form_vals.direct_bilirubin if form_vals else 0.3 }}" required>
+        </div>
+
+        <div class="form-row">
+          <label for="alk_phos">Alkaline Phosphotase (IU/L)</label>
+          <input type="number" step="1" id="alk_phos" name="alk_phos"
+                 value="{{ form_vals.alk_phos if form_vals else 200 }}" required>
+        </div>
+
+        <div class="form-row">
+          <label for="sgpt">ALT / Sgpt (IU/L)</label>
+          <input type="number" step="1" id="sgpt" name="sgpt"
+                 value="{{ form_vals.sgpt if form_vals else 30 }}" required>
+        </div>
+
+        <div class="form-row">
+          <label for="sgot">AST / Sgot (IU/L)</label>
+          <input type="number" step="1" id="sgot" name="sgot"
+                 value="{{ form_vals.sgot if form_vals else 35 }}" required>
+        </div>
+
+        <div class="form-row">
+          <label for="tot_proteins">Total Proteins (g/dL)</label>
+          <input type="number" step="0.1" id="tot_proteins" name="tot_proteins"
+                 value="{{ form_vals.tot_proteins if form_vals else 6.5 }}" required>
+        </div>
+
+        <div class="form-row">
+          <label for="albumin">Albumin (g/dL)</label>
+          <input type="number" step="0.1" id="albumin" name="albumin"
+                 value="{{ form_vals.albumin if form_vals else 3.2 }}" required>
+        </div>
+
+        <div class="form-row">
+          <label for="ag_ratio">A/G Ratio</label>
+          <input type="number" step="0.01" id="ag_ratio" name="ag_ratio"
+                 value="{{ form_vals.ag_ratio if form_vals else 1.0 }}" required>
+        </div>
+
+        <button type="submit" class="predict-btn">Predict</button>
+      </form>
+
+      {% if result %}
+      <div class="result-card {{ 'positive' if result.positive else 'negative' }}">
+        <h2>{{ result.label }}</h2>
+        <p class="confidence">Confidence: {{ result.confidence }}%</p>
+        <p class="disclaimer">This is a model prediction based on the ILPD dataset, not a medical diagnosis.</p>
+      </div>
+      {% endif %}
+    </div>
+
+    <footer class="page-footer">
+      <p>Random Forest classifier trained on the Indian Liver Patient Dataset (UCI).</p>
+    </footer>
+  </div>
+
+</body>
+</html>
